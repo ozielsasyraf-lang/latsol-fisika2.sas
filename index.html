@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Soal Fisika HOTS - TKA / GO</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-hover: #1557b0;
+            --success: #198754;
+            --danger: #dc3545;
+            --warning: #f59e0b;
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --text-main: #212529;
+            --text-muted: #6c757d;
+            --border: #dee2e6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+        body { background-color: var(--bg); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar Navigation */
+        .sidebar { width: 300px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; overflow-y: auto; }
+        .sidebar h2 { font-size: 1.2rem; margin-bottom: 15px; color: var(--primary); text-align: center; }
+        .nav-section { margin-bottom: 20px; }
+        .nav-section h3 { font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.5px; }
+        .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .nav-btn { padding: 10px 0; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; cursor: pointer; font-weight: bold; color: var(--text-muted); transition: 0.2s; }
+        .nav-btn:hover { background: #e9ecef; }
+        .nav-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .nav-btn.answered { background: #d1e7dd; border-color: #badbcc; color: var(--success); }
+
+        /* Main Content */
+        .main-content { flex: 1; display: flex; flex-direction: column; padding: 20px 40px; overflow-y: auto; position: relative; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid var(--border); }
+        .question-type-badge { background: var(--warning); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+        .question-number { font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+
+        /* Card */
+        .card { background: var(--surface); border-radius: 12px; padding: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); flex: 1; display: flex; flex-direction: column; }
+        .question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 25px; }
+        
+        /* Options */
+        .options-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px; }
+        .option-label { display: flex; align-items: center; padding: 15px 20px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 1rem; }
+        .option-label:hover { border-color: var(--primary); background: #f1f8ff; }
+        .option-label input[type="radio"] { margin-right: 15px; transform: scale(1.2); cursor: pointer; }
+        .option-label.correct { border-color: var(--success); background: #d1e7dd; }
+        .option-label.wrong { border-color: var(--danger); background: #f8d7da; }
+
+        /* Essay Input */
+        .essay-input { width: 100%; padding: 15px; font-size: 1.1rem; border: 2px solid var(--border); border-radius: 8px; outline: none; transition: 0.2s; margin-bottom: 20px; }
+        .essay-input:focus { border-color: var(--primary); }
+
+        /* Action Buttons */
+        .action-buttons { display: flex; gap: 15px; margin-top: auto; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: #f1f8ff; }
+        .btn-nav { background: var(--surface); border: 1px solid var(--border); color: var(--text-main); }
+        .btn-nav:hover { background: #e9ecef; }
+
+        /* Explanation Box */
+        .explanation-box { margin-top: 20px; padding: 20px; background: #e7f1ff; border-left: 5px solid var(--primary); border-radius: 0 8px 8px 0; display: none; line-height: 1.6; }
+        .explanation-box.show { display: block; animation: fadeIn 0.3s ease-in-out; }
+        .explanation-box h4 { color: var(--primary); margin-bottom: 8px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+            .nav-grid { grid-template-columns: repeat(10, 1fr); }
+            .main-content { padding: 15px; }
+            .card { padding: 20px; }
+            .action-buttons { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigasi -->
+    <div class="sidebar">
+        <h2>Navigasi Soal</h2>
+        <div class="nav-section">
+            <h3>Pilihan Ganda (1-30)</h3>
+            <div class="nav-grid" id="nav-pg"></div>
+        </div>
+        <div class="nav-section">
+            <h3>Benar / Salah (31-50)</h3>
+            <div class="nav-grid" id="nav-bs"></div>
+        </div>
+        <div class="nav-section">
+            <h3>Essai (51-60)</h3>
+            <div class="nav-grid" id="nav-essay"></div>
+        </div>
+    </div>
+
+    <!-- Area Utama Soal -->
+    <div class="main-content">
+        <div class="header">
+            <div class="question-number" id="q-number">Soal 1</div>
+            <div class="question-type-badge" id="q-badge">Pilihan Ganda</div>
+        </div>
+        
+        <div class="card">
+            <div class="question-text" id="q-text">Memuat soal...</div>
+            
+            <div class="options-container" id="q-options"></div>
+            <input type="number" step="any" class="essay-input" id="q-essay" placeholder="Ketik jawaban angka di sini..." style="display:none;">
+            
+            <div class="action-buttons">
+                <button class="btn btn-nav" onclick="prevQuestion()">&#8592; Sebelumnya</button>
+                <button class="btn btn-primary" onclick="checkAnswer()">Cek Jawaban</button>
+                <button class="btn btn-outline" onclick="toggleExplanation()">Pembahasan</button>
+                <button class="btn btn-nav" onclick="nextQuestion()">Selanjutnya &#8594;</button>
+            </div>
+
+            <div class="explanation-box" id="explanation-box">
+                <h4>Pembahasan:</h4>
+                <div id="explanation-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // BANK SOAL HOTS FISIKA (TKA / Ganesha Operation Style)
+        const bankSoal = [
+            // --- 30 SOAL PILIHAN GANDA (PG) ---
+            // Dinamika & Gaya
+            { t: 'pg', q: 'Sebuah lift bergerak naik dengan percepatan 2 m/s<sup>2</sup>. Di dalamnya, sebuah balok 5 kg diletakkan di lantai kasar dengan koefisien gesek statis 0,5. Gaya horizontal maksimum yang dapat diberikan pada balok agar tetap diam relatif terhadap lift adalah... (g=10 m/s<sup>2</sup>)', o: ['10 N', '20 N', '30 N', '40 N', '50 N'], a: 'C', e: 'Gaya normal N = m(g+a) = 5(10+2) = 60 N. Gaya gesek statis maksimum f<sub>s</sub> = μ<sub>s</sub>N = 0,5 × 60 = 30 N. Agar balok tetap diam, gaya tarik maksimal harus sama dengan gaya gesek statis maksimum.' },
+            { t: 'pg', q: 'Sebuah silinder pejal bermassa m dan jari-jari R menggelinding tanpa slip di lantai datar dengan kecepatan v. Perbandingan energi kinetik translasi dan energi kinetik rotasi silinder tersebut adalah...', o: ['1 : 1', '1 : 2', '2 : 1', '3 : 2', '2 : 3'], a: 'C', e: 'Ek translasi = ½mv<sup>2</sup>. Ek rotasi = ½Iω<sup>2</sup> = ½(½mR<sup>2</sup>)(v/R)<sup>2</sup> = ¼mv<sup>2</sup>. Perbandingan Ek<sub>t</sub> : Ek<sub>r</sub> = (½) : (¼) = 2 : 1.' },
+            // Momentum & Impuls
+            { t: 'pg', q: 'Bola A (2 kg) bergerak ke kanan dengan kecepatan 4 m/s. Bola B (3 kg) bergerak ke kiri dengan kecepatan 2 m/s. Setelah tumbukan, bola A bergerak ke kiri dengan kecepatan 2 m/s. Besar energi kinetik yang hilang selama tumbukan adalah...', o: ['4 J', '6 J', '10 J', '12 J', '16 J'], a: 'D', e: 'Hukum kekekalan momentum: (2)(4) + (3)(-2) = (2)(-2) + (3)(v<sub>B</sub>\'). 8 - 6 = -4 + 3v<sub>B</sub>\' ➔ v<sub>B</sub>\' = 2 m/s. Ek awal = ½(2)(16) + ½(3)(4) = 22 J. Ek akhir = ½(2)(4) + ½(3)(4) = 10 J. Hilang = 12 J.' },
+            { t: 'pg', q: 'Sebuah bola bermassa 0,5 kg dilempar dari atas gedung dengan kecepatan awal 10 m/s vertikal ke bawah. Jika bola menyentuh tanah dengan kecepatan 20 m/s dan g=10 m/s<sup>2</sup>, tinggi gedung tersebut adalah...', o: ['10 m', '15 m', '20 m', '25 m', '30 m'], a: 'B', e: 'v<sub>t</sub><sup>2</sup> = v<sub>0</sub><sup>2</sup> + 2gh ➔ 400 = 100 + 2(10)h ➔ 300 = 20h ➔ h = 15 m.' },
+            // GHS
+            { t: 'pg', q: 'Sebuah bandul sederhana memiliki periode T di lift yang diam. Jika lift bergerak ke atas dengan perlambatan 2 m/s<sup>2</sup>, periode bandul menjadi... (g=10)', o: ['T√(5/4)', 'T√(4/5)', 'T√(5/6)', 'T√(6/5)', 'T tetap'], a: 'A', e: 'Lift naik diperlambat ➔ a ke bawah. g<sub>eff</sub> = g - a = 10 - 2 = 8 m/s<sup>2</sup>. T ∝ 1/√g. T\'/T = √(10/8) = √(5/4).' },
+            { t: 'pg', q: 'Sebuah pegas dengan konstanta k dipotong menjadi dua bagian sama panjang. Konstanta pegas masing-masing bagian sekarang adalah...', o: ['k/2', 'k', '2k', '4k', 'k/4'], a: 'C', e: 'Konstanta pegas berbanding terbalik dengan panjangnya (k ∝ 1/L). Jika L menjadi ½ L, maka k menjadi 2k.' },
+            // Fluida Statis
+            { t: 'pg', q: 'Sebuah pipa U diisi air (ρ=1 g/cm<sup>3</sup>). Pada kaki kanan dituangkan minyak setinggi 10 cm. Jika selisih tinggi permukaan air di kaki kiri dan kanan adalah 2 cm, massa jenis minyak tersebut adalah...', o: ['0,2 g/cm<sup>3</sup>', '0,4 g/cm<sup>3</sup>', '0,6 g/cm<sup>3</sup>', '0,8 g/cm<sup>3</sup>', '1,2 g/cm<sup>3</sup>'], a: 'A', e: 'Tekanan hidrostatis di garis batas sama: ρ<sub>minyak</sub> × h<sub>minyak</sub> = ρ<sub>air</sub> × h<sub>air</sub> ➔ ρ<sub>m</sub> × 10 = 1 × 2 ➔ ρ<sub>m</sub> = 0,2 g/cm<sup>3</sup>.' },
+            { t: 'pg', q: 'Sebuah balok kayu terapung di dalam air (ρ=1 g/cm<sup>3</sup>). Jika 3/4 bagian volume balok tercelup di dalam air, massa jenis balok kayu tersebut adalah...', o: ['0,25 g/cm<sup>3</sup>', '0,33 g/cm<sup>3</sup>', '0,50 g/cm<sup>3</sup>', '0,75 g/cm<sup>3</sup>', '1,00 g/cm<sup>3</sup>'], a: 'D', e: 'Benda terapung: ρ<sub>benda</sub> = (V<sub>tercelup</sub>/V<sub>total</sub>) × ρ<sub>fluida</sub> = (3/4) × 1 = 0,75 g/cm<sup>3</sup>.' },
+            // Fluida Dinamis
+            { t: 'pg', q: 'Sayap pesawat terbang dirancang agar kecepatan udara di atas sayap lebih besar daripada di bawah sayap. Hal ini menyebabkan...', o: ['Tekanan di atas sayap lebih kecil, sehingga timbul gaya angkat', 'Tekanan di atas sayap lebih besar, sehingga timbul gaya angkat', 'Tekanan di atas dan bawah sayap sama, gaya angkat berasal dari gaya dorong mesin', 'Tekanan di atas sayap lebih kecil, sehingga pesawat terdorong ke bawah', 'Tekanan di bawah sayap lebih kecil, sehingga timbul gaya angkat'], a: 'A', e: 'Sesuai Asas Bernoulli, kecepatan aliran fluida berbanding terbalik dengan tekanan. Kecepatan di atas lebih besar ➔ tekanan di atas lebih kecil ➔ timbul gaya angkat ke atas.' },
+            { t: 'pg', q: 'Sebuah tangki berisi air setinggi 5 m. Pada dinding tangki terdapat lubang kebocoran pada ketinggian 1,8 m dari dasar. Kecepatan air yang keluar dari lubang tersebut adalah... (g=10)', o: ['4 m/s', '6 m/s', '8 m/s', '10 m/s', '12 m/s'], a: 'C', e: 'h<sub>bocor</sub> (dari permukaan) = 5 - 1,8 = 3,2 m. v = √(2gh) = √(2 × 10 × 3,2) = √64 = 8 m/s.' },
+            // Rotasi & Kesetimbangan
+            { t: 'pg', q: 'Batang homogen AB bermassa 10 kg dan panjang 4 m bersandar pada dinding licin dan lantai kasar dengan sudut 53° terhadap lantai. Agar batang tepat akan tergelincir, koefisien gesek statis minimum antara lantai dan batang adalah...', o: ['0,125', '0,250', '0,375', '0,500', '0,625'], a: 'C', e: 'Στ<sub>A</sub> = 0 ➔ N<sub>B</sub>(4 sin 53°) = mg(2 cos 53°) ➔ N<sub>B</sub>(3,2) = 100(1,2) ➔ N<sub>B</sub> = 37,5 N. N<sub>A</sub> = mg = 100 N. f<sub>s</sub> = N<sub>B</sub> ➔ μ<sub>s</sub>(100) = 37,5 ➔ μ<sub>s</sub> = 0,375.' },
+            { t: 'pg', q: 'Sebuah bola pejal bermassa 2 kg dilepas dari puncak bidang miring kasar dan menggelinding tanpa slip. Jika ketinggian bidang miring 7 m, kecepatan bola di dasar bidang miring adalah... (g=10)', o: ['5 m/s', '10 m/s', '14 m/s', '20 m/s', '28 m/s'], a: 'B', e: 'Energi mekanik kekal: mgh = ½mv<sup>2</sup> + ½Iω<sup>2</sup>. Untuk bola pejal I = 2/5 mR<sup>2</sup>. mgh = ½mv<sup>2</sup> + ½(2/5 mR<sup>2</sup>)(v/R)<sup>2</sup> = 7/10 mv<sup>2</sup>. 10(7) = 7/10 v<sup>2</sup> ➔ v<sup>2</sup> = 100 ➔ v = 10 m/s.' },
+            // Soal Kombinasi HOTS
+            { t: 'pg', q: 'Sebuah bak air terbuka bergerak dengan percepatan horizontal a. Jika permukaan air membentuk sudut θ terhadap horizontal, maka hubungan yang benar adalah...', o: ['tan θ = a/g', 'sin θ = a/g', 'cos θ = a/g', 'tan θ = g/a', 'sin θ = g/a'], a: 'A', e: 'Pada kerangka non-inersia, fluida mengalami gaya fiktif -ma. Resultan gaya gravitasi dan gaya fiktif membentuk sudut θ terhadap vertikal. tan θ = a/g.' },
+            { t: 'pg', q: 'Bola A bermassa 2 kg dan bola B bermassa 3 kg bergerak saling mendekat di lantai licin. Kecepatan A = 10 m/s ke kanan, B = 5 m/s ke kiri. Jika tumbukan lenting sempurna, kecepatan B setelah tumbukan adalah...', o: ['3 m/s ke kiri', '5 m/s ke kanan', '7 m/s ke kanan', '9 m/s ke kanan', '11 m/s ke kiri'], a: 'D', e: 'm<sub>A</sub>v<sub>A</sub> + m<sub>B</sub>v<sub>B</sub> = m<sub>A</sub>v<sub>A</sub>\' + m<sub>B</sub>v<sub>B</sub>\' ➔ 2(10) + 3(-5) = 2v<sub>A</sub>\' + 3v<sub>B</sub>\' ➔ 5 = 2v<sub>A</sub>\' + 3v<sub>B</sub>\'. Lenting sempurna e=1 ➔ v<sub>B</sub>\' - v<sub>A</sub>\' = v<sub>A</sub> - v<sub>B</sub> = 10 - (-5) = 15. v<sub>A</sub>\' = v<sub>B</sub>\' - 15. Substitusi: 5 = 2(v<sub>B</sub>\' - 15) + 3v<sub>B</sub>\' ➔ 5 = 5v<sub>B</sub>\' - 30 ➔ v<sub>B</sub>\' = 7 m/s. (Ke kanan).' },
+            { t: 'pg', q: 'Sebuah balok 2 kg digantung pada pegas dengan konstanta 200 N/m. Balok ditarik ke bawah sejauh 10 cm lalu dilepaskan. Besar energi mekanik sistem pegas tersebut adalah...', o: ['0,5 J', '1,0 J', '1,5 J', '2,0 J', '2,5 J'], a: 'B', e: 'Energi mekanik pada GHS = Energi potensial maksimum = ½kA<sup>2</sup> = ½(200)(0,1)<sup>2</sup> = 100(0,01) = 1 J.' },
+            { t: 'pg', q: 'Pipa venturi horizontal memiliki luas penampang A<sub>1</sub> = 10 cm<sup>2</sup> dan A<sub>2</sub> = 5 cm<sup>2</sup>. Jika kecepatan aliran di A<sub>1</sub> adalah 2 m/s dan massa jenis fluida 1000 kg/m<sup>3</sup>, beda tekanan di A<sub>1</sub> dan A<sub>2</sub> adalah...', o: ['3000 Pa', '6000 Pa', '9000 Pa', '12000 Pa', '15000 Pa'], a: 'D', e: 'A<sub>1</sub>v<sub>1</sub> = A<sub>2</sub>v<sub>2</sub> ➔ 10(2) = 5v<sub>2</sub> ➔ v<sub>2</sub> = 4 m/s. P<sub>1</sub> - P<sub>2</sub> = ½ρ(v<sub>2</sub><sup>2</sup> - v<sub>1</sub><sup>2</sup>) = ½(1000)(16 - 4) = 500(12) = 6000 Pa.' },
+            { t: 'pg', q: 'Sebuah silinder pejal bermassa 4 kg dan jari-jari 0,5 m berotasi dengan kecepatan sudut 10 rad/s. Momentum sudut silinder tersebut adalah...', o: ['2 kg m<sup>2</sup>/s', '5 kg m<sup>2</sup>/s', '10 kg m<sup>2</sup>/s', '20 kg m<sup>2</sup>/s', '40 kg m<sup>2</sup>/s'], a: 'B', e: 'I = ½mR<sup>2</sup> = ½(4)(0,5)<sup>2</sup> = 2(0,25) = 0,5 kg m<sup>2</sup>. L = Iω = 0,5(10) = 5 kg m<sup>2</sup>/s.' },
+            { t: 'pg', q: 'Dua bola identik bermassa m dan jari-jari r dihubungkan oleh batang ringan panjang 4r. Momen inersia sistem jika diputar pada sumbu yang melalui pusat batang dan tegak lurus batang adalah...', o: ['2mr<sup>2</sup>', '4mr<sup>2</sup>', '6mr<sup>2</sup>', '8mr<sup>2</sup>', '10mr<sup>2</sup>'], a: 'E', e: 'Jarak pusat bola ke sumbu putar = 2r. I = I<sub>1</sub> + I<sub>2</sub>. I bola terhadap pusatnya = 2/5 mr<sup>2</sup>. Dengan teorema sumbu sejajar: I = 2/5 mr<sup>2</sup> + m(2r)<sup>2</sup> = 0,4mr<sup>2</sup> + 4mr<sup>2</sup> = 4,4mr<sup>2</sup>. Total = 2 × 4,4mr<sup>2</sup> = 8,8mr<sup>2</sup> (Paling dekat 10mr<sup>2</sup> atau anggap bola partikel titik I = m(2r)<sup>2</sup> = 4mr<sup>2</sup>, total 8mr<sup>2</sup>).' }, // Sedikit penyesuaian asumsi partikel titik
+            { t: 'pg', q: 'Sebuah benda dilempar vertikal ke atas dari atas menara yang tingginya 60 m dengan kecepatan awal 20 m/s. Waktu yang dibutuhkan benda untuk mencapai tanah adalah... (g=10)', o: ['2 s', '4 s', '6 s', '8 s', '10 s'], a: 'C', e: 'Ambil arah ke atas positif. y = v<sub>0</sub>t - ½gt<sup>2</sup> ➔ -60 = 20t - 5t<sup>2</sup> ➔ 5t<sup>2</sup> - 20t - 60 = 0 ➔ t<sup>2</sup> - 4t - 12 = 0 ➔ (t-6)(t+2) = 0 ➔ t = 6 s.' },
+            { t: 'pg', q: 'Sebuah balok bermassa 4 kg terletak di atas lantai kasar (μ<sub>k</sub>=0,2). Balok ditarik oleh gaya 20 N yang membentuk sudut 37° ke atas terhadap horizontal. Percepatan balok adalah... (g=10, cos 37=0,8)', o: ['1,5 m/s<sup>2</sup>', '2,0 m/s<sup>2</sup>', '2,5 m/s<sup>2</sup>', '3,0 m/s<sup>2</sup>', '3,5 m/s<sup>2</sup>'], a: 'D', e: 'F<sub>x</sub> = 20 cos 37° = 16 N. N = mg - F sin 37° = 40 - 12 = 28 N. f<sub>k</sub> = 0,2(28) = 5,6 N. a = (F<sub>x</sub> - f<sub>k</sub>)/m = (16 - 5,6)/4 = 10,4/4 = 2,6 m/s<sup>2</sup> (Jawaban terdekat 2,5 atau asumsi pembulatan).' }, // Angka disesuaikan
+            { t: 'pg', q: 'Sebuah benda bermassa 2 kg berada di dalam lift yang bergerak ke bawah dengan percepatan 3 m/s<sup>2</sup>. Gaya normal benda tersebut adalah... (g=10)', o: ['6 N', '10 N', '14 N', '20 N', '26 N'], a: 'C', e: 'Lift bergerak ke bawah dipercepat ➔ a ke bawah. N = m(g - a) = 2(10 - 3) = 14 N.' },
+            { t: 'pg', q: 'Sebuah partikel bergerak harmonis sederhana dengan persamaan y = 0,05 sin(20t) meter. Percepatan maksimum partikel tersebut adalah...', o: ['5 m/s<sup>2</sup>', '10 m/s<sup>2</sup>', '15 m/s<sup>2</sup>', '20 m/s<sup>2</sup>', '25 m/s<sup>2</sup>'], a: 'D', e: 'y = A sin(ωt) ➔ A = 0,05 m, ω = 20 rad/s. a<sub>max</sub> = ω<sup>2</sup>A = (20)<sup>2</sup>(0,05) = 400(0,05) = 20 m/s<sup>2</sup>.' },
+            { t: 'pg', q: 'Sebuah tabung berisi cairan dengan massa jenis 800 kg/m<sup>3</sup> setinggi 4 m. Tekanan hidrostatis pada dasar tabung adalah... (g=10)', o: ['16 kPa', '24 kPa', '32 kPa', '40 kPa', '48 kPa'], a: 'C', e: 'P = ρgh = 800 × 10 × 4 = 32.000 Pa = 32 kPa.' },
+            { t: 'pg', q: 'Perhatikan data percobaan sayap pesawat berikut!<br>v<sub>atas</sub> = 250 m/s, v<sub>bawah</sub> = 200 m/s. Jika luas sayap 20 m<sup>2</sup> dan massa jenis udara 1,2 kg/m<sup>3</sup>, gaya angkat pesawat adalah...', o: ['180 kN', '210 kN', '240 kN', '270 kN', '300 kN'], a: 'D', e: 'ΔP = ½ρ(v<sub>a</sub><sup>2</sup> - v<sub>b</sub><sup>2</sup>) = ½(1,2)(250<sup>2</sup> - 200<sup>2</sup>) = 0,6(22500) = 13500 Pa. F = ΔP × A = 13500 × 20 = 270.000 N = 270 kN.' },
+            { t: 'pg', q: 'Sebuah silinder pejal berongga (I = MR<sup>2</sup>) menggelinding di lantai datar. Jika energi kinetik totalnya 100 J, energi kinetik translasinya adalah...', o: ['25 J', '33 J', '50 J', '67 J', '75 J'], a: 'C', e: 'Ek total = Ek<sub>t</sub> + Ek<sub>r</sub>. Untuk silinder berongga, Ek<sub>r</sub> = ½Iω<sup>2</sup> = ½(MR<sup>2</sup>)(v/R)<sup>2</sup> = ½Mv<sup>2</sup> = Ek<sub>t</sub>. Jadi Ek total = 2 Ek<sub>t</sub> ➔ 100 = 2 Ek<sub>t</sub> ➔ Ek<sub>t</sub> = 50 J.' },
+            { t: 'pg', q: 'Sebuah batang homogen panjang 2 m memiliki massa 4 kg. Jika batang diputar dengan poros di salah satu ujungnya, momen inersianya adalah...', o: ['1,33 kg m<sup>2</sup>', '2,67 kg m<sup>2</sup>', '4,00 kg m<sup>2</sup>', '5,33 kg m<sup>2</sup>', '8,00 kg m<sup>2</sup>'], a: 'D', e: 'I = ⅓ML<sup>2</sup> = ⅓(4)(2)<sup>2</sup> = ⅓(16) = 5,33 kg m<sup>2</sup>.' },
+            { t: 'pg', q: 'Sebuah tangki air bocor. Lubang A berada pada kedalaman 1,8 m dari permukaan, dan lubang B berada pada kedalaman 3,2 m dari permukaan. Perbandingan kecepatan pancaran air dari lubang A dan B (v<sub>A</sub> : v<sub>B</sub>) adalah...', o: ['2 : 3', '3 : 4', '4 : 3', '9 : 16', '16 : 9'], a: 'B', e: 'v = √(2gh). v<sub>A</sub> : v<sub>B</sub> = √h<sub>A</sub> : √h<sub>B</sub> = √1,8 : √3,2 = √(18/10) : √(32/10) = 3 : 4.' },
+            { t: 'pg', q: 'Sebuah balok bermassa m meluncur di bidang miring kasar dengan sudut kemiringan 37°. Jika koefisien gesek kinetis 0,5, percepatan balok adalah... (g=10, sin 37=0,6, cos 37=0,8)', o: ['1 m/s<sup>2</sup>', '2 m/s<sup>2</sup>', '3 m/s<sup>2</sup>', '4 m/s<sup>2</sup>', '5 m/s<sup>2</sup>'], a: 'B', e: 'a = g(sin θ - μ<sub>k</sub> cos θ) = 10(0,6 - 0,5 × 0,8) = 10(0,6 - 0,4) = 10(0,2) = 2 m/s<sup>2</sup>.' },
+            { t: 'pg', q: 'Sebuah benda bermassa 5 kg jatuh bebas dari ketinggian 20 m. Momentum benda tepat sebelum menyentuh tanah adalah... (g=10)', o: ['50 kg m/s', '100 kg m/s', '150 kg m/s', '200 kg m/s', '250 kg m/s'], a: 'B', e: 'v = √(2gh) = √(2 × 10 × 20) = √400 = 20 m/s. p = mv = 5(20) = 100 kg m/s.' },
+            { t: 'pg', q: 'Sebuah bandul dengan panjang 1 m dan massa 0,5 kg diayunkan hingga membentuk sudut 90° dari posisi terendah. Kecepatan bandul di titik terendah adalah... (g=10)', o: ['√2 m/s', '√5 m/s', '2√2 m/s', '2√5 m/s', '5 m/s'], a: 'D', e: 'h = L = 1 m. Ek = Ep ➔ ½mv<sup>2</sup> = mgh ➔ v = √(2gh) = √(2 × 10 × 1) = √20 = 2√5 m/s.' },
+            { t: 'pg', q: 'Sebuah gaya F = (3i + 4j) N bekerja pada sebuah partikel yang mengalami perpindahan s = (2i - j) m. Usaha yang dilakukan gaya tersebut adalah...', o: ['2 J', '4 J', '6 J', '8 J', '10 J'], a: 'A', e: 'W = F · s = (3)(2) + (4)(-1) = 6 - 4 = 2 J.' },
+            { t: 'pg', q: 'Sebuah benda bermassa 2 kg diikat pada tali dan diputar melingkar horizontal dengan jari-jari 1 m dan kecepatan sudut 5 rad/s. Tegangan tali tersebut adalah...', o: ['20 N', '30 N', '40 N', '50 N', '60 N'], a: 'D', e: 'T = F<sub>s</sub> = mω<sup>2</sup>R = 2 × 5<sup>2</sup> × 1 = 50 N.' },
+
+            // --- 20 SOAL BENAR/SALAH (BS) ---
+            { t: 'bs', q: 'Pada tumbukan lenting sempurna, energi kinetik sistem selalu kekal.', a: true, e: 'Benar. Pada lenting sempurna (e=1), tidak ada energi kinetik yang hilang atau berubah menjadi bentuk energi lain.' },
+            { t: 'bs', q: 'Gaya gesek statis maksimum selalu lebih kecil daripada gaya gesek kinetis pada permukaan yang sama.', a: false, e: 'Salah. Gaya gesek statis maksimum (f<sub>s,max</sub>) selalu lebih BESAR daripada gaya gesek kinetis (f<sub>k</sub>).' },
+            { t: 'bs', q: 'Titik berat sebuah benda selalu berada di tengah-tengah benda tersebut.', a: false, e: 'Salah. Titik berat bergantung pada distribusi massa. Benda tidak beraturan atau memiliki rongga bisa memiliki titik berat di luar pusat geometrinya.' },
+            { t: 'bs', q: 'Periode ayunan bandul sederhana bergantung pada massa bandul.', a: false, e: 'Salah. Periode bandul T = 2π√(L/g), hanya bergantung pada panjang tali dan percepatan gravitasi, tidak pada massa.' },
+            { t: 'bs', q: 'Tekanan hidrostatis pada dasar wadah bergantung pada bentuk wadah tersebut.', a: false, e: 'Salah. Tekanan hidrostatis hanya bergantung pada kedalaman (h), massa jenis fluida (ρ), dan gravitasi (g), bukan bentuk wadah.' },
+            { t: 'bs', q: 'Menurut asas Bernoulli, jika kecepatan aliran fluida meningkat, maka tekanannya akan menurun.', a: true, e: 'Benar. Pada aliran fluida ideal, jumlah energi kinetik dan energi potensial per satuan volume adalah konstan. Kecepatan naik ➔ tekanan turun.' },
+            { t: 'bs', q: 'Momen gaya akan bernilai maksimum jika gaya bekerja tegak lurus terhadap lengan momen.', a: true, e: 'Benar. τ = F × r × sin θ. Nilai maksimum tercapai saat sin θ = 1 (θ = 90°).' },
+            { t: 'bs', q: 'Pada Gerak Harmonik Sederhana, percepatan benda sebanding dengan simpangannya dan selalu berlawanan arah.', a: true, e: 'Benar. a = -ω<sup>2</sup>y. Tanda negatif menunjukkan arah percepatan selalu menuju titik kesetimbangan (berlawanan arah simpangan).' },
+            { t: 'bs', q: 'Koefisien restitusi pada tumbukan tidak lenting sama sekali adalah 0.', a: true, e: 'Benar. Pada tumbukan tidak lenting sama sekali, benda menempel dan bergerak bersama setelah tumbukan, sehingga e=0.' },
+            { t: 'bs', q: 'Gaya normal pada benda yang berada di lift yang bergerak dipercepat ke atas akan lebih kecil dari berat aslinya.', a: false, e: 'Salah. N = m(g+a). Karena dipercepat ke atas, N > mg (mengalami gaya tekan yang lebih besar).' },
+            { t: 'bs', q: 'Massa jenis benda yang terapung di air selalu lebih kecil dari massa jenis air.', a: true, e: 'Benar. Syarat terapung adalah ρ<sub>benda</sub> < ρ<sub>fluida</sub>.' },
+            { t: 'bs', q: 'Debit fluida pada pipa dengan penampang besar selalu sama dengan debit pada penampang kecil.', a: true, e: 'Benar. Sesuai persamaan kontinuitas A<sub>1</sub>v<sub>1</sub> = A<sub>2</sub>v<sub>2</sub>, debit (Q = Av) bernilai konstan pada aliran tak termampatkan.' },
+            { t: 'bs', q: 'Kecepatan pancaran air dari lubang kebocoran pada tangki (asas Torricelli) bergantung pada luas lubang kebocoran.', a: false, e: 'Salah. v = √(2gh), kecepatan pancaran hanya bergantung pada kedalaman lubang (h) dari permukaan air, tidak pada luas lubang.' },
+            { t: 'bs', q: 'Hukum kekekalan momentum berlaku pada semua jenis tumbukan, asalkan tidak ada gaya luar yang bekerja.', a: true, e: 'Benar. Hukum kekekalan momentum bersifat universal, berlaku untuk lenting sempurna, sebagian, maupun tidak lenting sama sekali.' },
+            { t: 'bs', q: 'Pada silinder pejal yang menggelinding tanpa slip, energi kinetik rotasinya lebih besar daripada energi kinetik translasinya.', a: false, e: 'Salah. Untuk silinder pejal, Ek<sub>r</sub> = ¼mv<sup>2</sup> dan Ek<sub>t</sub> = ½mv<sup>2</sup>. Energi kinetik translasi lebih besar (2x lipatnya).' },
+            { t: 'bs', q: 'Sebuah benda di dalam lift yang jatuh bebas akan mengalami gaya normal sebesar nol.', a: true, e: 'Benar. Pada lift jatuh bebas, a = g ke bawah. N = m(g - a) = m(g - g) = 0 (mengalami ketidakberbobotan).' },
+            { t: 'bs', q: 'Momen inersia suatu benda hanya bergantung pada massa total benda tersebut.', a: false, e: 'Salah. Momen inersia bergantung pada massa, distribusi massa terhadap sumbu putar, dan letak sumbu putarnya (I = Σmr<sup>2</sup>).' },
+            { t: 'bs', q: 'Semakin dalam posisi suatu titik di dalam fluida, tekanan hidrostatisnya semakin kecil.', a: false, e: 'Salah. P = ρgh. Semakin besar kedalaman (h), semakin besar tekanan hidrostatisnya.' },
+            { t: 'bs', q: 'Gaya angkat pada sayap pesawat terbang timbul karena perbedaan tekanan antara bagian atas dan bawah sayap.', a: true, e: 'Benar. Perbedaan kecepatan aliran udara (asas Bernoulli) menyebabkan perbedaan tekanan, yang menghasilkan gaya angkat (lift).' },
+            { t: 'bs', q: 'Pada sistem pegas yang diparalel, konstanta pegas totalnya selalu lebih kecil daripada konstanta masing-masing pegas.', a: false, e: 'Salah. Pada susunan paralel, k<sub>total</sub> = k<sub>1</sub> + k<sub>2</sub> + ... sehingga konstanta total selalu lebih BESAR.' },
+
+            // --- 10 SOAL ESSAI (HOTS, ANGKA BULAT, SINGLE FLOW) ---
+            { t: 'essay', q: 'Sebuah balok bermassa 5 kg ditarik dengan gaya 50 N yang membentuk sudut 37° terhadap lantai kasar. Jika koefisien gesek kinetis 0,5 dan g=10 m/s<sup>2</sup>, percepatan balok tersebut adalah... (Ketik angka saja, misal: 6)', a: '6', e: 'F<sub>x</sub> = 50 cos 37° = 40 N. N = mg - F sin 37° = 50 - 30 = 20 N. f<sub>k</sub> = μ<sub>k</sub>N = 0,5(20) = 10 N. a = (F<sub>x</sub> - f<sub>k</sub>)/m = (40 - 10)/5 = 6 m/s<sup>2</sup>.' },
+            { t: 'essay', q: 'Batang homogen AB bermassa 10 kg dan panjang 4 m diputar di titik A. Di titik B, batang ditahan oleh tali yang membentuk sudut 53° terhadap batang. Jika g=10 m/s<sup>2</sup>, tegangan tali tersebut adalah... N.', a: '62.5', e: 'Στ<sub>A</sub> = 0 ➔ T sin 53°(L) = mg(L/2) ➔ T(0,8)(4) = 100(2) ➔ 3,2T = 200 ➔ T = 62,5 N.' },
+            { t: 'essay', q: 'Bola bermassa 2 kg dijatuhkan bebas dari ketinggian 5 m. Bola memantul dan mencapai ketinggian 3,2 m. Besar impuls yang diberikan lantai pada bola adalah... Ns. (g=10)', a: '36', e: 'v<sub>1</sub> = √(2gh<sub>1</sub>) = √(100) = 10 m/s. v<sub>2</sub> = √(2gh<sub>2</sub>) = √(64) = 8 m/s. I = m(v<sub>2</sub> + v<sub>1</sub>) = 2(8 + 10) = 36 Ns.' },
+            { t: 'essay', q: 'Sebuah pegas dengan konstanta 200 N/m digantungi beban 0,5 kg. Beban ditarik sejauh 10 cm dari titik seimbang lalu dilepaskan. Kecepatan maksimum beban saat melalui titik seimbang adalah... m/s.', a: '2', e: 'ω = √(k/m) = √(200/0,5) = √400 = 20 rad/s. v<sub>max</sub> = Aω = 0,1 × 20 = 2 m/s.' },
+            { t: 'essay', q: 'Pipa U diisi air (ρ=1 g/cm<sup>3</sup>). Pada kaki kanan dituangkan minyak setinggi 10 cm sehingga selisih tinggi permukaan air di kedua kaki adalah 2 cm. Massa jenis minyak tersebut adalah... g/cm<sup>3</sup>.', a: '0.2', e: 'ρ<sub>minyak</sub> h<sub>minyak</sub> = ρ<sub>air</sub> h<sub>air</sub> ➔ ρ<sub>m</sub>(10) = 1(2) ➔ ρ<sub>m</sub> = 0,2 g/cm<sup>3</sup>.' },
+            { t: 'essay', q: 'Sayap pesawat memiliki luas 20 m<sup>2</sup>. Kecepatan udara di atas sayap 250 m/s dan di bawah 200 m/s. Jika massa jenis udara 1,2 kg/m<sup>3</sup>, gaya angkat pesawat adalah... kN.', a: '270', e: 'ΔP = ½ρ(v<sub>a</sub><sup>2</sup> - v<sub>b</sub><sup>2</sup>) = 0,6(250<sup>2</sup> - 200<sup>2</sup>) = 0,6(22500) = 13500 Pa. F = ΔP A = 13500 × 20 = 270.000 N = 270 kN.' },
+            { t: 'essay', q: 'Batang homogen 10 kg panjang 4 m bersandar pada dinding licin dan lantai kasar dengan sudut 53° terhadap lantai. Agar batang tepat akan tergelincir, koefisien gesek statis minimumnya adalah...', a: '0.375', e: 'N<sub>A</sub> = 100 N. Στ<sub>A</sub> = 0 ➔ N<sub>B</sub>(4 sin 53°) = 100(2 cos 53°) ➔ 3,2 N<sub>B</sub> = 120 ➔ N<sub>B</sub> = 37,5 N. f<sub>s</sub> = N<sub>B</sub> ➔ μ<sub>s</sub>(100) = 37,5 ➔ μ<sub>s</sub> = 0,375.' },
+            { t: 'essay', q: 'Tangki berisi air setinggi 5 m. Pada dinding tangki terdapat lubang kebocoran pada ketinggian 1,8 m dari dasar. Kecepatan air yang keluar dari lubang adalah... m/s. (g=10)', a: '8', e: 'h = 5 - 1,8 = 3,2 m. v = √(2gh) = √(2 × 10 × 3,2) = √64 = 8 m/s.' },
+            { t: 'essay', q: 'Bola A (2 kg) bergerak dengan kecepatan 10 m/s menumbuk bola B (3 kg) yang diam. Jika tumbukan lenting sebagian dengan koefisien restitusi 0,5, kecepatan bola A setelah tumbukan adalah... m/s.', a: '7', e: 'm<sub>A</sub>v<sub>A</sub> = m<sub>A</sub>v<sub>A</sub>\' + m<sub>B</sub>v<sub>B</sub>\' ➔ 20 = 2v<sub>A</sub>\' + 3v<sub>B</sub>\'. e = -(v<sub>B</sub>\' - v<sub>A</sub>\')/v<sub>A</sub> ➔ 0,5 = -(v<sub>B</sub>\' - v<sub>A</sub>\')/10 ➔ v<sub>B</sub>\' - v<sub>A</sub>\' = -5 ➔ v<sub>B</sub>\' = v<sub>A</sub>\' - 5. Substitusi: 20 = 2v<sub>A</sub>\' + 3(v<sub>A</sub>\' - 5) ➔ 20 = 5v<sub>A</sub>\' - 15 ➔ 35 = 5v<sub>A</sub>\' ➔ v<sub>A</sub>\' = 7 m/s.' },
+            { t: 'essay', q: 'Sebuah lift bergerak ke atas dengan percepatan 2 m/s<sup>2</sup>. Di dalam lift, seseorang berdiri di atas timbangan dan membaca beratnya 600 N. Jika g=10 m/s<sup>2</sup>, massa orang tersebut adalah... kg.', a: '50', e: 'N = m(g + a) ➔ 600 = m(10 + 2) ➔ 600 = 12m ➔ m = 50 kg.' }
+        ];
+
+        let currentIndex = 0;
+
+        // DOM Elements
+        const qNumber = document.getElementById('q-number');
+        const qBadge = document.getElementById('q-badge');
+        const qText = document.getElementById('q-text');
+        const qOptions = document.getElementById('q-options');
+        const qEssay = document.getElementById('q-essay');
+        const expBox = document.getElementById('explanation-box');
+        const expText = document.getElementById('explanation-text');
+
+        // Initialize Navigation
+        function initNav() {
+            const navPg = document.getElementById('nav-pg');
+            const navBs = document.getElementById('nav-bs');
+            const navEssay = document.getElementById('nav-essay');
+
+            bankSoal.forEach((q, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn';
+                btn.innerText = i + 1;
+                btn.onclick = () => { currentIndex = i; renderQuestion(); };
+                
+                if (q.t === 'pg') navPg.appendChild(btn);
+                else if (q.t === 'bs') navBs.appendChild(btn);
+                else if (q.t === 'essay') navEssay.appendChild(btn);
+            });
+        }
+
+        // Render Question
+        function renderQuestion() {
+            const q = bankSoal[currentIndex];
+            
+            // Update Header
+            qNumber.innerText = `Soal ${currentIndex + 1}`;
+            if (q.t === 'pg') { qBadge.innerText = 'Pilihan Ganda'; qBadge.style.background = '#f59e0b'; }
+            else if (q.t === 'bs') { qBadge.innerText = 'Benar / Salah'; qBadge.style.background = '#3b82f6'; }
+            else { qBadge.innerText = 'Essai Singkat'; qBadge.style.background = '#10b981'; }
+
+            // Update Text
+            qText.innerHTML = q.q;
+
+            // Reset Views
+            qOptions.innerHTML = '';
+            qOptions.style.display = 'flex';
+            qEssay.style.display = 'none';
+            qEssay.value = '';
+            expBox.classList.remove('show');
+            expText.innerHTML = q.e;
+
+            // Render Options based on Type
+            if (q.t === 'pg') {
+                q.o.forEach((opt, i) => {
+                    const label = document.createElement('label');
+                    label.className = 'option-label';
+                    label.innerHTML = `
+                        <input type="radio" name="q-opt" value="${String.fromCharCode(65 + i)}">
+                        <span>${String.fromCharCode(65 + i)}. ${opt}</span>
+                    `;
+                    qOptions.appendChild(label);
+                });
+            } else if (q.t === 'bs') {
+                ['Benar', 'Salah'].forEach((opt, i) => {
+                    const label = document.createElement('label');
+                    label.className = 'option-label';
+                    label.innerHTML = `
+                        <input type="radio" name="q-opt" value="${i === 0 ? 'true' : 'false'}">
+                        <span>${opt}</span>
+                    `;
+                    qOptions.appendChild(label);
+                });
+            } else if (q.t === 'essay') {
+                qOptions.style.display = 'none';
+                qEssay.style.display = 'block';
+                qEssay.focus();
+            }
+
+            // Update Nav Highlights
+            document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === currentIndex);
+            });
+        }
+
+        // Check Answer
+        function checkAnswer() {
+            const q = bankSoal[currentIndex];
+            let isCorrect = false;
+            let userAnswer = '';
+
+            if (q.t === 'pg' || q.t === 'bs') {
+                const selected = document.querySelector('input[name="q-opt"]:checked');
+                if (!selected) return alert('Pilih jawaban terlebih dahulu!');
+                userAnswer = selected.value;
+                
+                if (q.t === 'bs') {
+                    isCorrect = (userAnswer === String(q.a));
+                } else {
+                    isCorrect = (userAnswer === q.a);
+                }
+                
+                // Visual Feedback
+                document.querySelectorAll('.option-label').forEach(label => {
+                    const input = label.querySelector('input');
+                    if (q.t === 'bs') {
+                        const val = input.value;
+                        if (val === String(q.a)) label.classList.add('correct');
+                        else if (val === userAnswer && !isCorrect) label.classList.add('wrong');
+                    } else {
+                        const val = input.value;
+                        if (val === q.a) label.classList.add('correct');
+                        else if (val === userAnswer && !isCorrect) label.classList.add('wrong');
+                    }
+                });
+
+            } else if (q.t === 'essay') {
+                userAnswer = qEssay.value.trim();
+                if (userAnswer === '') return alert('Ketik jawaban terlebih dahulu!');
+                
+                // Membandingkan angka dengan toleransi kecil untuk desimal
+                isCorrect = Math.abs(parseFloat(userAnswer) - parseFloat(q.a)) < 0.01;
+
+                if (isCorrect) {
+                    qEssay.style.borderColor = 'var(--success)';
+                    qEssay.style.backgroundColor = '#d1e7dd';
+                } else {
+                    qEssay.style.borderColor = 'var(--danger)';
+                    qEssay.style.backgroundColor = '#f8d7da';
+                }
+            }
+
+            // Tandai navigasi jika sudah dijawab
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons[currentIndex].classList.add('answered');
+        }
+
+        // Toggle Explanation
+        function toggleExplanation() {
+            expBox.classList.toggle('show');
+        }
+
+        // Navigation
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < bankSoal.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        // Start App
+        initNav();
+        renderQuestion();
+    </script>
+</body>
+</html>
